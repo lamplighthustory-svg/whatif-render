@@ -3309,4 +3309,217 @@ SETS.realStop = (t, o) => {
   s += `<rect width="1600" height="900" fill="url(#bsVig)"/>`;
   return s;
 };
+
+// ifv_lies.js - episode 11 "What If Every Lie You Told Became True?". Load after ifv_places.js (uses PL, shade).
+// Sets: classroom12 (o.view 'class' = facing the students | 'board' = facing the whiteboard; o.empty = [[row,col],...] free seats;
+//         o.kids false = no bg kids), classFront (desk layer in front of seated actors: o.fdesks [[x, floorY, f], ...]),
+//       maxKitchen (o.mood 'day'|'eve'|'night', o.calc, o.bills, o.notice (paper on door)), dogLayer (o.dog {x,y,h,flip,paper,wag,lick,growl}),
+//       insL (o.kind: homework | noDogs | fridgePhoto | eye (o.tw [times], o.who 'ivy'|'crane') | calc | ticket | receipt (o.fade t0))
+// Looks: ivy, leo, momL, craneL, ortiz, hill, lane. Shot extras: sh.shimmer {t, x, y, r} = gold "lie came true" burst.
+Object.assign(LOOK, {
+  ivy: { outfit: 'cardigan', card: '#5E8A7A', sleeve: '#5E8A7A' },
+  leo: { outfit: 'longcoat', coat: '#4F8A5A', sleeve: '#4F8A5A' },
+  momL: { outfit: 'cardigan', card: '#A0685A', sleeve: '#A0685A' },
+  craneL: { outfit: 'suit', suit: '#6B7078', tie: '#2A2D33', sleeve: '#6B7078' },
+  ortiz: { outfit: 'cardigan', card: '#B5563A', old: true, sleeve: '#B5563A' },
+  hill: { outfit: 'suit', suit: '#55606E', tie: '#7A2E2E', sleeve: '#55606E', glasses: true },
+  lane: { outfit: 'cardigan', card: '#7A8AA0', sleeve: '#7A8AA0' },
+});
+const LI = {};
+// ---------- dog (sitting), h = sitting height in px, y = ground contact ----------
+LI.dog = (x, y, h, t, d = {}) => {
+  const k = h / 200, fl = d.flip ? -1 : 1, wag = Math.sin(t * (d.wag ? 16 : 3)) * (d.wag ? 22 : 6);
+  const pant = Math.abs(Math.sin(t * 5)) * 4, bob = Math.sin(t * 2.4) * 2;
+  const C = '#9A6A3E', CD = '#7A4E2A', EAR = '#5E3A1E', INK = '#1A1410';
+  let g = `<ellipse cx="0" cy="2" rx="90" ry="12" fill="#000" opacity="0.22"/>`;
+  g += `<g transform="rotate(${wag} -62 -40)"><path d="M-62 -40 Q-120 -70 -112 -130" stroke="${CD}" stroke-width="16" fill="none" stroke-linecap="round"/></g>`; // tail
+  g += `<ellipse cx="-20" cy="-48" rx="62" ry="50" fill="${C}" stroke="${INK}" stroke-width="4"/>`; // hind body
+  g += `<ellipse cx="-44" cy="-14" rx="34" ry="16" fill="${CD}" stroke="${INK}" stroke-width="4"/>`; // hind paw
+  g += `<path d="M10 -40 Q8 -120 40 -132 Q78 -124 70 -40 Z" fill="${C}" stroke="${INK}" stroke-width="4"/>`; // chest
+  g += `<path d="M28 -96 Q42 -70 58 -96 L58 -52 Q42 -40 28 -52 Z" fill="#E9D3B0"/>`; // white chest patch
+  g += `<rect x="18" y="-46" width="16" height="44" rx="8" fill="${C}" stroke="${INK}" stroke-width="4"/><rect x="48" y="-46" width="16" height="44" rx="8" fill="${C}" stroke="${INK}" stroke-width="4"/>`; // front legs
+  g += `<ellipse cx="28" cy="-2" rx="16" ry="8" fill="${CD}" stroke="${INK}" stroke-width="3"/><ellipse cx="58" cy="-2" rx="16" ry="8" fill="${CD}" stroke="${INK}" stroke-width="3"/>`;
+  // head
+  g += `<g transform="translate(46 ${-150 + bob}) rotate(${d.lick ? Math.sin(t * 9) * 8 : Math.sin(t * 1.3) * 4})">`;
+  g += `<path d="M-40 -18 Q-62 10 -52 52 Q-36 40 -30 4 Z" fill="${EAR}" stroke="${INK}" stroke-width="4"/>`;
+  g += `<circle cx="0" cy="0" r="44" fill="${C}" stroke="${INK}" stroke-width="4"/>`;
+  g += `<ellipse cx="30" cy="16" rx="34" ry="24" fill="#C49A6C" stroke="${INK}" stroke-width="4"/>`; // muzzle
+  g += `<ellipse cx="54" cy="6" rx="11" ry="9" fill="${INK}"/><circle cx="51" cy="3" r="3" fill="#fff" opacity="0.6"/>`; // nose
+  if (d.growl) g += `<path d="M18 30 q14 -8 32 0" stroke="${INK}" stroke-width="4" fill="none"/><path d="M24 29 l3 6 l3 -6 M38 28 l3 6 l3 -6" stroke="#fff" stroke-width="2" fill="none"/>`;
+  else if (!d.paper) g += `<path d="M14 30 q16 ${10 + pant} 34 0" stroke="${INK}" stroke-width="4" fill="#C2474A"/>`;
+  if (d.lick || (!d.paper && !d.growl && pant > 2.5)) g += `<path d="M26 34 q6 ${18 + pant * 2} 14 0" fill="#E0707A" stroke="${INK}" stroke-width="3"/>`;
+  g += `<ellipse cx="-2" cy="-8" rx="11" ry="${d.growl ? 6 : 13}" fill="#fff"/><circle cx="2" cy="-6" r="6" fill="${INK}"/><ellipse cx="22" cy="-12" rx="9" ry="${d.growl ? 5 : 11}" fill="#fff"/><circle cx="25" cy="-10" r="5" fill="${INK}"/>`;
+  if (d.growl) g += `<path d="M-14 -24 l22 8 M14 -26 l20 -4" stroke="${INK}" stroke-width="4"/>`;
+  g += `<path d="M24 -36 Q40 -40 44 -24 Q40 4 30 30 Q20 -6 24 -36 Z" fill="${EAR}" stroke="${INK}" stroke-width="4" transform="translate(-8 -4)"/>`; // near ear
+  if (d.paper) g += `<g transform="translate(46 22) rotate(-12)"><path d="M-20 -24 h86 v60 h-86 Z" fill="#F4F0E6" stroke="#B9B2A2" stroke-width="2"/>${[0, 1, 2, 3].map(i => `<line x1="-12" y1="${-12 + i * 12}" x2="56" y2="${-12 + i * 12}" stroke="#9FC3DE" stroke-width="2"/>`).join('')}<path d="M66 -24 l-8 8 l8 8 l-8 8 l8 8 l-8 8 l8 8 l-8 6" stroke="#B9B2A2" stroke-width="2" fill="#F4F0E6"/><text x="-6" y="-2" font-family="Inter" font-weight="800" font-size="11" fill="#3A5DA0">MATH</text></g>`;
+  g += `</g>`; if (d.shoe) g += `<g transform="translate(110 -6) rotate(${Math.sin(t * 7) * 8})"><path d="M-40 0 q0 -34 30 -36 l24 0 q10 18 46 22 q14 4 14 14 l0 6 Z" fill="#E9E4DA" stroke="#1A1410" stroke-width="4"/><rect x="-40" y="-6" width="114" height="8" fill="#C8463A"/></g>`;
+  return `<g transform="translate(${x} ${y}) scale(${k * fl} ${k})">${g}</g>`;
+};
+SETS.dogLayer = (t, o) => o.dog ? LI.dog(o.dog.x, o.dog.y, o.dog.h || 150, t, o.dog) : '';
+
+// ---------- KIT: Room 12 classroom ----------
+const CL = { vx: 800, rows: [[612, 0.56], [700, 0.74], [828, 1.0]], cols: 4, sp: 390 };
+const clDesk = (x, fy, f, seed, items = true) => {
+  const w = 190 * f, top = fy - 128 * f; let s = `<ellipse cx="${x}" cy="${fy + 3 * f}" rx="${w * 0.6}" ry="${10 * f}" fill="#000" opacity="0.16"/>`;
+  s += `<rect x="${x - w / 2 + 10 * f}" y="${top + 12 * f}" width="${7 * f}" height="${116 * f}" fill="#6E7378"/><rect x="${x + w / 2 - 17 * f}" y="${top + 12 * f}" width="${7 * f}" height="${116 * f}" fill="#6E7378"/>`;
+  s += `<rect x="${x - w / 2 + 8 * f}" y="${top + 14 * f}" width="${w - 16 * f}" height="${54 * f}" fill="#8C939A"/><rect x="${x - w / 2 + 8 * f}" y="${top + 14 * f}" width="${w - 16 * f}" height="${10 * f}" fill="#000" opacity="0.2"/>`; // book box
+  s += `<rect x="${x - w / 2}" y="${top}" width="${w}" height="${14 * f}" rx="${3 * f}" fill="#C9A77A"/><rect x="${x - w / 2}" y="${top + 11 * f}" width="${w}" height="${4 * f}" fill="#8E6E48"/>`;
+  if (items) { const h1 = hash(seed * 3.3), h2 = hash(seed * 5.1);
+    if (h1 > 0.35) s += `<rect x="${x - w * 0.36}" y="${top - 6 * f}" width="${58 * f}" height="${7 * f}" fill="${['#C8463A', '#2F5A8A', '#3E7A4E'][Math.floor(h2 * 3)]}" transform="rotate(-3 ${x} ${top})"/>`;
+    if (h2 > 0.4) s += `<rect x="${x + w * 0.02}" y="${top - 3 * f}" width="${46 * f}" height="${4 * f}" fill="#F4F0E6"/><line x1="${x + w * 0.1}" y1="${top - 5 * f}" x2="${x + w * 0.34}" y2="${top - 8 * f}" stroke="#E8B23A" stroke-width="${4 * f}" stroke-linecap="round"/>`; }
+  return s;
+};
+const clChair = (x, fy, f) => `<rect x="${x - 50 * f}" y="${fy - 200 * f}" width="${100 * f}" height="${56 * f}" rx="${10 * f}" fill="#2F5A8A"/><rect x="${x - 6 * f}" y="${fy - 146 * f}" width="${12 * f}" height="${40 * f}" fill="#5A6066"/><rect x="${x - 54 * f}" y="${fy - 108 * f}" width="${108 * f}" height="${12 * f}" rx="${5 * f}" fill="#2F5A8A"/><path d="M${x - 46 * f} ${fy - 96 * f} L${x - 54 * f} ${fy} M${x + 46 * f} ${fy - 96 * f} L${x + 54 * f} ${fy}" stroke="#5A6066" stroke-width="${6 * f}"/>`;
+const clKid = (x, fy, f, seed, t) => { const c = BG_COATS[Math.floor(hash(seed * 1.9) * BG_COATS.length)], s = f * 0.82; const hair = ['tail', 'bun', null, null, null][Math.floor(hash(seed + 2) * 5)];
+  return `<g opacity="0.9">${fig({ who: 'kid' + seed, x, y: fy - 104 * f + 125 * s, s, coat: c[0], sleeve: c[1], hair, seated: true, noRim: true, seed, pose: 'idle', expr: hash(seed + 4) > 0.8 ? 'happy' : null }, t)}</g>`; };
+SETS.classroom12 = (t, o) => {
+  let s = PL.defs() + `<defs>${PL.lg('clWall', 0, 0, 0, 1, [[0, '#DCD5C6'], [1, '#C9C0AE']])}${PL.lg('clFloor', 0, 0, 0, 1, [[0, '#BDB3A0'], [1, '#A39884']])}</defs>`;
+  const fl = 560;
+  if ((o.view || 'class') === 'class') {
+    s += `<rect width="1600" height="${fl}" fill="url(#clWall)"/><rect y="0" width="1600" height="60" fill="#000" opacity="0.06"/>`;
+    // windows on the right with trees + sun
+    for (let i = 0; i < 2; i++) { const wx = 1080 + i * 250; s += `<rect x="${wx - 10}" y="120" width="220" height="300" fill="#E9E4D8"/><rect x="${wx}" y="130" width="200" height="280" fill="url(#plSkyD)"/><circle cx="${wx + 60 + i * 40}" cy="${300 - i * 20}" r="${70 + i * 10}" fill="#6E9A5E"/><circle cx="${wx + 140}" cy="330" r="60" fill="#5E8A52"/><rect x="${wx}" y="370" width="200" height="40" fill="#8FB07A"/><line x1="${wx + 100}" y1="130" x2="${wx + 100}" y2="410" stroke="#E9E4D8" stroke-width="8"/><line x1="${wx}" y1="270" x2="${wx + 200}" y2="270" stroke="#E9E4D8" stroke-width="6"/><path d="M${wx + 20} 400 L${wx + 90} 140" stroke="#fff" stroke-opacity="0.3" stroke-width="16"/><rect x="${wx - 16}" y="418" width="232" height="12" fill="#BDB4A2"/>`; }
+    s += PL.plant(1150, 418, 0.6, t);
+    // bulletin board
+    s += `<rect x="170" y="150" width="420" height="230" fill="#7A5A3C"/><rect x="180" y="160" width="400" height="210" fill="#C49A6C"/><text x="380" y="192" text-anchor="middle" font-family="Poppins" font-weight="900" font-size="22" letter-spacing="3" fill="#2F4F7A">STAR STUDENTS</text>`;
+    [[200, 210, '#F4F0E6', -4], [290, 220, '#FFE45C', 3], [380, 208, '#BFE0F0', -2], [470, 218, '#F4C6C0', 4], [230, 290, '#D4E8C0', 2], [340, 296, '#F4F0E6', -3], [450, 288, '#FFE45C', -1]].forEach(([x, y, c, r]) => { s += `<g transform="rotate(${r} ${x + 35} ${y + 30})"><rect x="${x}" y="${y}" width="74" height="62" fill="${c}"/><circle cx="${x + 37}" cy="${y + 4}" r="5" fill="#C8463A"/><rect x="${x + 10}" y="${y + 18}" width="54" height="5" fill="#9A9488"/><rect x="${x + 10}" y="${y + 30}" width="40" height="5" fill="#9A9488"/></g>`; });
+    // clock 8:09 + flag
+    const cx = 700, cy = 180, r = 40, sec = (t * 6) % 360; s += `<circle cx="${cx}" cy="${cy}" r="${r + 6}" fill="#2F3438"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="#F3EFE4"/><line x1="${cx}" y1="${cy}" x2="${cx + Math.sin(124 * Math.PI / 180) * r * 0.5}" y2="${cy - Math.cos(124 * Math.PI / 180) * r * 0.5}" stroke="#222" stroke-width="4"/><line x1="${cx}" y1="${cy}" x2="${cx + Math.sin(54 * Math.PI / 180) * r * 0.8}" y2="${cy - Math.cos(54 * Math.PI / 180) * r * 0.8}" stroke="#222" stroke-width="3"/><line x1="${cx}" y1="${cy}" x2="${cx + Math.sin(sec * Math.PI / 180) * r * 0.85}" y2="${cy - Math.cos(sec * Math.PI / 180) * r * 0.85}" stroke="#C8463A" stroke-width="1.5"/>`;
+    s += `<line x1="820" y1="130" x2="860" y2="230" stroke="#8A8F96" stroke-width="4"/><g transform="rotate(22 840 150)"><rect x="840" y="140" width="90" height="56" fill="#F4F0E6"/>${[0, 2, 4, 6].map(i => `<rect x="840" y="${140 + i * 8}" width="90" height="8" fill="#B23A3A"/>`).join('')}<rect x="840" y="140" width="38" height="30" fill="#2F4F7A"/></g>`;
+    // poster
+    s += `<rect x="900" y="250" width="120" height="160" fill="#2F4F7A"/><text x="960" y="300" text-anchor="middle" font-family="Poppins" font-weight="900" font-size="20" fill="#FFD640">READING</text><text x="960" y="326" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="14" fill="#fff">IS A</text><text x="960" y="352" text-anchor="middle" font-family="Poppins" font-weight="900" font-size="17" fill="#FFD640">SUPERPOWER</text><rect x="935" y="368" width="50" height="28" fill="#C8463A"/>`;
+    // cubbies with backpacks along the back wall
+    s += `<rect x="120" y="420" width="760" height="140" fill="#9C7A58"/>`; for (let i = 0; i < 8; i++) { const bx = 128 + i * 94; s += `<rect x="${bx}" y="428" width="86" height="58" fill="#6E5236"/><rect x="${bx}" y="494" width="86" height="58" fill="#6E5236"/>`; if (hash(i * 2.2) > 0.3) s += `<rect x="${bx + 14}" y="${hash(i) > 0.5 ? 436 : 502}" width="56" height="50" rx="12" fill="${['#C8463A', '#2F5A8A', '#7A5A9C', '#C9A13A', '#3E7A4E'][i % 5]}"/>`; }
+    s += `<text x="500" y="412" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="16" letter-spacing="4" fill="#6E5236">ROOM 12 - MR. HILL</text>`;
+    // floor with perspective seams + sun shafts
+    s += `<rect y="${fl}" width="1600" height="${900 - fl}" fill="url(#clFloor)"/><rect y="${fl - 30}" width="1600" height="34" fill="url(#plAO)"/>`;
+    for (let i = -8; i <= 8; i++) s += `<line x1="${800 + i * 70}" y1="${fl}" x2="${800 + i * 260}" y2="900" stroke="#9A907E" stroke-width="2" opacity="0.5"/>`;
+    for (let j = 1; j < 6; j++) { const y = fl + (900 - fl) * Math.pow(j / 6, 1.5); s += `<line x1="0" y1="${y}" x2="1600" y2="${y}" stroke="#9A907E" stroke-width="2" opacity="0.4"/>`; }
+    s += `<polygon points="1080,420 1290,420 1560,900 1140,900" fill="#FFF1C8" opacity="0.18"/><polygon points="1330,420 1540,420 1600,640 1600,900 1420,900" fill="#FFF1C8" opacity="0.14"/>`;
+    // rows of desks with kids (far -> near). Kids sit behind desks (facing camera).
+    const empty = o.empty || [];
+    CL.rows.forEach(([fy, f], ri) => { if (ri === 2 && o.noNear) return; for (let c = 0; c < CL.cols; c++) { const x = CL.vx + (c - (CL.cols - 1) / 2) * CL.sp * f; const isE = empty.some(([r2, c2]) => r2 === ri && c2 === c);
+      s += clChair(x, fy - 26 * f, f); if (!isE && o.kids !== false && !(o.nokid || []).some(([r2, c2]) => r2 === ri && c2 === c) && hash(ri * 7 + c * 3) > 0.15) s += clKid(x, fy - 26 * f, f, ri * 10 + c, t); if (!isE) s += clDesk(x, fy, f, ri * 10 + c); } });
+  } else {
+    // facing the whiteboard (from the back of the room)
+    s += `<rect width="1600" height="${fl}" fill="url(#clWall)"/>`;
+    s += `<rect x="330" y="120" width="860" height="330" fill="#8A939C"/><rect x="342" y="132" width="836" height="306" fill="#F4F6F4"/><rect x="330" y="446" width="860" height="14" fill="#6E7378"/>`;
+    s += `<text x="380" y="190" font-family="Poppins" font-weight="800" font-style="italic" font-size="34" fill="#2A5DB0">Mon. Nov 30</text><text x="380" y="250" font-family="Poppins" font-weight="700" font-style="italic" font-size="30" fill="#1E2228">3x + 7 = 22</text><text x="380" y="300" font-family="Poppins" font-weight="700" font-style="italic" font-size="30" fill="#1E2228">x = ?</text><text x="760" y="200" font-family="Poppins" font-weight="800" font-style="italic" font-size="30" fill="#C0262D">HOMEWORK DUE TODAY!</text><text x="760" y="250" font-family="Poppins" font-weight="600" font-style="italic" font-size="26" fill="#1E2228">p. 42  #1 - 20</text><rect x="760" y="270" width="210" height="4" fill="#C0262D"/>`;
+    s += `<rect x="370" y="448" width="40" height="10" fill="#2A5DB0"/><rect x="420" y="448" width="40" height="10" fill="#C0262D"/><rect x="1080" y="446" width="70" height="12" fill="#E9E4D8"/>`;
+    const cx = 1300, cy = 170, r = 40; s += `<circle cx="${cx}" cy="${cy}" r="${r + 6}" fill="#2F3438"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="#F3EFE4"/><line x1="${cx}" y1="${cy}" x2="${cx + Math.sin(124 * Math.PI / 180) * 20}" y2="${cy - Math.cos(124 * Math.PI / 180) * 20}" stroke="#222" stroke-width="4"/><line x1="${cx}" y1="${cy}" x2="${cx + Math.sin(54 * Math.PI / 180) * 32}" y2="${cy - Math.cos(54 * Math.PI / 180) * 32}" stroke="#222" stroke-width="3"/>`;
+    s += `<rect x="1240" y="250" width="150" height="190" fill="#C8463A"/><text x="1315" y="300" text-anchor="middle" font-family="Poppins" font-weight="900" font-size="22" fill="#fff">CLASS</text><text x="1315" y="330" text-anchor="middle" font-family="Poppins" font-weight="900" font-size="22" fill="#fff">RULES</text>${[0, 1, 2, 3].map(i => `<rect x="1262" y="${350 + i * 18}" width="${100 - i * 12}" height="6" fill="#fff" opacity="0.8"/>`).join('')}`;
+    s += `<rect x="90" y="150" width="170" height="380" fill="#8A6A48"/>${[0, 1, 2, 3].map(i => `<rect x="96" y="${170 + i * 90}" width="158" height="8" fill="#6E5236"/>` + [0, 1, 2, 3, 4, 5].map(j => `<rect x="${102 + j * 24}" y="${118 + i * 90 + 52 - (j % 3) * 6}" width="18" height="${36 + (j % 3) * 6}" fill="${['#C8463A', '#2F5A8A', '#E8B23A', '#3E7A4E', '#7A5A9C', '#5E9C96'][(i + j) % 6]}"/>`).join('')).join('')}`;
+    // teacher desk
+    s += `<rect x="560" y="470" width="420" height="20" fill="#7A5A3C"/><rect x="570" y="490" width="400" height="80" fill="#6E5236"/><circle cx="620" cy="458" r="14" fill="#C8463A"/><rect x="618" y="440" width="4" height="8" fill="#5E3A1E"/><rect x="700" y="452" width="90" height="18" fill="#F4F0E6"/><rect x="706" y="444" width="84" height="10" fill="#E9E4D8"/><path d="M880 470 v-34 h34 v34 Z" fill="#2F4F7A"/>`;
+    s += `<rect y="${fl}" width="1600" height="${900 - fl}" fill="url(#clFloor)"/><rect y="${fl - 30}" width="1600" height="34" fill="url(#plAO)"/>`;
+    for (let i = -8; i <= 8; i++) s += `<line x1="${800 + i * 70}" y1="${fl}" x2="${800 + i * 260}" y2="900" stroke="#9A907E" stroke-width="2" opacity="0.5"/>`;
+    s += `<polygon points="0,200 160,200 520,900 0,900" fill="#FFF1C8" opacity="0.12"/>`;
+    // kids from the back (heads + shoulders over chairs), near rows
+    if (o.kids !== false) [[700, 0.8, [-1.5, -0.5, 0.5, 1.5]], [860, 1.15, [-1.6, 1.4]]].forEach(([fy, f, cs], ri) => cs.forEach((c, i) => { const x = 800 + c * 380 * f; s += clDesk(x, fy - 40 * f, f, ri * 9 + i, false); if ((o.empty || []).some(([r2, c2]) => r2 === ri && c2 === i)) return; s += `<g opacity="0.92">${fig({ who: 'kb' + i, x, y: fy - 80 * f + 125 * f * 0.82, s: f * 0.82, back: true, seated: true, noRim: true, coat: BG_COATS[(ri * 3 + i) % 7][0], sleeve: BG_COATS[(ri * 3 + i) % 7][1], hair: (ri + i) % 3 === 0 ? 'tail' : null, seed: i + ri * 5 }, t)}</g>`; }));
+  }
+  s += `<rect width="1600" height="900" fill="url(#plSun)"/><rect width="1600" height="900" fill="url(#plWall)"/>`;
+  return s;
+};
+SETS.classFront = (t, o) => (o.fdesks || []).map(([x, fy, f, items]) => clDesk(x, fy, f, x, items !== false)).join('');
+
+// ---------- KIT: Max's apartment kitchen (day / eve / night) ----------
+SETS.maxKitchen = (t, o) => {
+  const m = o.mood || 'day', night = m === 'night', eve = m === 'eve';
+  const fl = 700; let s = PL.defs() + `<defs>${PL.lg('mkWall', 0, 0, 0, 1, [[0, night ? '#5A5246' : '#E4D6BC'], [1, night ? '#4A4338' : '#D3C2A2']])}</defs>`;
+  s += `<rect width="1600" height="${fl}" fill="url(#mkWall)"/>`;
+  // upper cabinets
+  const cab = (x, w) => `<rect x="${x}" y="130" width="${w}" height="140" fill="#8FA39A"/><rect x="${x + 6}" y="136" width="${w / 2 - 9}" height="128" fill="#9DB1A8"/><rect x="${x + w / 2 + 3}" y="136" width="${w / 2 - 9}" height="128" fill="#9DB1A8"/><rect x="${x + w / 2 - 14}" y="230" width="6" height="24" rx="3" fill="#C9C2B0"/><rect x="${x + w / 2 + 8}" y="230" width="6" height="24" rx="3" fill="#C9C2B0"/><rect x="${x}" y="270" width="${w}" height="18" fill="url(#plAOd)"/>`;
+  s += cab(60, 220) + cab(620, 200);
+  // tile backsplash
+  s += `<rect x="60" y="290" width="760" height="${fl - 190 - 290}" fill="#EDE8DC"/>`; for (let i = 0; i < 20; i++) s += `<line x1="${60 + i * 40}" y1="290" x2="${60 + i * 40}" y2="${fl - 190}" stroke="#D6D0C2" stroke-width="2"/>`; for (let j = 0; j < 6; j++) s += `<line x1="60" y1="${290 + j * 40}" x2="820" y2="${290 + j * 40}" stroke="#D6D0C2" stroke-width="2"/>`;
+  s += ``;
+  // window over the sink: city outside
+  const wx = 300, wy = 160; s += `<rect x="${wx - 12}" y="${wy - 12}" width="304" height="254" fill="#EDE6D6"/><rect x="${wx}" y="${wy}" width="280" height="230" fill="${night ? '#141C30' : eve ? '#E9A86A' : 'url(#plSkyD)'}"/>`;
+  s += `<g opacity="${night ? 0.95 : 0.8}">` + [[wx + 10, 250, 70, '#8A8070'], [wx + 90, 220, 90, '#7A7468'], [wx + 190, 260, 80, '#948A78']].map(([x, y, w, c]) => `<rect x="${x}" y="${y}" width="${w}" height="${wy + 230 - y}" fill="${night ? '#1E2436' : c}"/>` + PL.windowsRow(x + 4, y + 12, w - 8, 3, 14, night ? '#232A3E' : '#B8C6CF', night ? '#1A1F2E' : shade(c, -0.2), night)).join('') + `</g>`;
+  s += `<line x1="${wx + 140}" y1="${wy}" x2="${wx + 140}" y2="${wy + 230}" stroke="#EDE6D6" stroke-width="8"/><path d="M${wx - 20} ${wy - 20} q-10 130 0 270 h30 q-14 -130 0 -270 Z" fill="#B5563A"/><path d="M${wx + 300} ${wy - 20} q10 130 0 270 h-30 q14 -130 0 -270 Z" fill="#B5563A"/>`;
+  s += PL.plant(wx + 240, wy + 240, 0.45, t);
+  // spice shelf + hanging pans
+  s += `<rect x="640" y="330" width="160" height="8" fill="#6E5236"/>` + [0, 1, 2, 3, 4].map(i => `<rect x="${650 + i * 30}" y="300" width="20" height="30" rx="3" fill="${['#C8463A', '#E8B23A', '#5E8A52', '#8A5A3A', '#D9D2C2'][i]}"/><rect x="${650 + i * 30}" y="298" width="20" height="7" fill="#3A332C"/>`).join('');
+  s += `<line x1="100" y1="300" x2="230" y2="300" stroke="#6E7378" stroke-width="4"/><circle cx="130" cy="340" r="26" fill="#3A3E44"/><rect x="127" y="300" width="6" height="16" fill="#3A3E44"/><circle cx="196" cy="346" r="20" fill="#B87A4A"/><rect x="193" y="300" width="6" height="26" fill="#B87A4A"/>`;
+  // counter + lower cabinets, sink, stove, kettle, dish rack, toaster
+  const ct = fl - 190; s += `<rect x="40" y="${ct}" width="800" height="18" fill="#D9D2C2"/><rect x="40" y="${ct + 18}" width="800" height="${fl - ct - 18}" fill="#7F938A"/>`; for (let i = 0; i < 5; i++) s += `<rect x="${52 + i * 158}" y="${ct + 30}" width="146" height="${fl - ct - 44}" fill="#8FA39A"/><rect x="${116 + i * 158}" y="${ct + 44}" width="18" height="6" rx="3" fill="#C9C2B0"/>`;
+  s += `<rect x="${wx + 40}" y="${ct - 4}" width="200" height="10" rx="4" fill="#AEB6C0"/><path d="M${wx + 140} ${ct - 4} v-60 q0 -14 14 -14 h20 v10" stroke="#AEB6C0" stroke-width="7" fill="none"/>`;
+  s += `<rect x="${wx + 250}" y="${ct - 56}" width="70" height="56" fill="none" stroke="#9AA3AD" stroke-width="4"/>${[0, 1, 2, 3].map(i => `<ellipse cx="${wx + 262 + i * 14}" cy="${ct - 34}" rx="5" ry="26" fill="#F2EEE6" stroke="#C9C2B0" stroke-width="2"/>`).join('')}`;
+  s += `<rect x="70" y="${ct - 44}" width="76" height="44" rx="10" fill="#C9CED4"/><rect x="82" y="${ct - 50}" width="22" height="8" fill="#2F3438"/><rect x="112" y="${ct - 50}" width="22" height="8" fill="#2F3438"/>`;
+  s += `<rect x="640" y="${ct - 8}" width="170" height="10" fill="#2F3438"/><ellipse cx="690" cy="${ct - 10}" rx="34" ry="6" fill="#1E2023"/><path d="M754 ${ct - 8} v-46 q0 -14 26 -14 q26 0 26 14 v46 Z" fill="#C8463A"/><path d="M806 ${ct - 50} q20 -6 22 -24" stroke="#C8463A" stroke-width="6" fill="none"/>`;
+  if (!night) for (let i = 0; i < 3; i++) { const ph = (t * 0.5 + i / 3) % 1; s += `<path d="M${826 + Math.sin(ph * 6 + i) * 6} ${ct - 80 - ph * 70} q8 -10 0 -20" stroke="#fff" stroke-width="4" fill="none" opacity="${0.5 * (1 - ph)}"/>`; }
+  // fridge with photos + magnets (the puppy photo)
+  const fx = 880; s += `<rect x="${fx}" y="290" width="170" height="${fl - 290}" rx="10" fill="#E9ECEE"/><rect x="${fx}" y="430" width="170" height="5" fill="#B9C0C6"/><rect x="${fx + 146}" y="320" width="8" height="80" rx="4" fill="#9AA3AD"/><rect x="${fx + 146}" y="460" width="8" height="110" rx="4" fill="#9AA3AD"/>`;
+  s += `<g transform="rotate(-6 ${fx + 50} 340)"><rect x="${fx + 22}" y="318" width="64" height="52" fill="#F4F0E6"/><rect x="${fx + 27}" y="323" width="54" height="36" fill="#9FC3DE"/><circle cx="${fx + 45}" cy="336" r="6" fill="#1E2023"/><rect x="${fx + 40}" y="342" width="10" height="14" fill="#F7C531"/><ellipse cx="${fx + 62}" cy="349" rx="10" ry="7" fill="#9A6A3E"/><circle cx="${fx + 54}" cy="320" r="5" fill="#C8463A"/></g>`;
+  s += `<rect x="${fx + 96}" y="470" width="44" height="56" fill="#FFE45C" transform="rotate(5 ${fx + 118} 498)"/><rect x="${fx + 30}" y="470" width="50" height="40" fill="#F4C6C0" transform="rotate(-4 ${fx + 55} 490)"/><circle cx="${fx + 118}" cy="468" r="5" fill="#2F5A8A"/>`;
+  // calendar with circled Friday + coat hooks with two work uniforms + front door
+  s += `<rect x="1090" y="260" width="120" height="150" fill="#F4F0E6"/><rect x="1090" y="260" width="120" height="34" fill="#C8463A"/><text x="1150" y="284" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="16" fill="#fff">DECEMBER</text>${[...Array(20)].map((_, i) => `<rect x="${1098 + (i % 5) * 22}" y="${302 + Math.floor(i / 5) * 24}" width="16" height="16" fill="#E2DCCC"/>`).join('')}<circle cx="${1098 + 4 * 22 + 8}" cy="${302 + 8}" r="13" fill="none" stroke="#C0262D" stroke-width="3"/><text x="1150" y="402" text-anchor="middle" font-family="Poppins" font-weight="800" font-style="italic" font-size="13" fill="#C0262D">RENT!</text>`;
+  s += `<rect x="1250" y="190" width="200" height="${fl - 190}" fill="#6E4A2E"/><rect x="1262" y="202" width="176" height="${fl - 202}" fill="#7E5838"/><rect x="1290" y="230" width="120" height="150" fill="none" stroke="#5E3E24" stroke-width="5"/><rect x="1290" y="420" width="120" height="200" fill="none" stroke="#5E3E24" stroke-width="5"/><circle cx="1418" cy="450" r="8" fill="#D8B45A"/><circle cx="1350" cy="250" r="6" fill="#2F3438"/><text x="1350" y="225" text-anchor="middle" font-family="Georgia" font-weight="700" font-size="18" fill="#D8B45A">4A</text>`;
+  if (o.notice) s += `<rect x="1300" y="300" width="100" height="120" fill="#F4F0E6" transform="rotate(3 1350 360)"/><text x="1350" y="326" text-anchor="middle" font-family="Inter" font-weight="900" font-size="13" fill="#C0262D" transform="rotate(3 1350 360)">FINAL NOTICE</text><rect x="1310" y="340" width="80" height="5" fill="#9A9488" transform="rotate(3 1350 360)"/><rect x="1310" y="352" width="70" height="5" fill="#9A9488" transform="rotate(3 1350 360)"/><text x="1350" y="392" text-anchor="middle" font-family="Inter" font-weight="900" font-size="18" fill="#1E2228" transform="rotate(3 1350 360)">$1,450</text>`;
+  s += `<rect x="1470" y="250" width="100" height="8" fill="#5E3E24"/><circle cx="1490" cy="262" r="6" fill="#C9C2B0"/><circle cx="1545" cy="262" r="6" fill="#C9C2B0"/><path d="M1474 266 h36 l6 120 h-48 Z" fill="#3E6A9A"/><text x="1492" y="300" text-anchor="middle" font-family="Poppins" font-weight="900" font-size="10" fill="#fff">DINER</text><path d="M1530 266 h36 l6 140 h-48 Z" fill="#C8463A"/><text x="1548" y="300" text-anchor="middle" font-family="Poppins" font-weight="900" font-size="10" fill="#fff">MART</text>`;
+  // floor (wood) + AO
+  s += `<rect y="${fl}" width="1600" height="${900 - fl}" fill="${night ? '#4A3A2C' : '#9C7A58'}"/>`; for (let i = -10; i <= 10; i++) s += `<line x1="${800 + i * 90}" y1="${fl}" x2="${800 + i * 220}" y2="900" stroke="${night ? '#3A2E22' : '#86664A'}" stroke-width="2"/>`;
+  s += `<rect y="${fl - 26}" width="1600" height="30" fill="url(#plAO)"/>`;
+  // table in front with bills + calculator, two chairs
+  if (o.chair) s += `<rect x="${(o.tx ?? 760) - 64}" y="500" width="128" height="18" rx="6" fill="#6E4628"/><rect x="${(o.tx ?? 760) - 58}" y="500" width="12" height="220" fill="#6E4628"/><rect x="${(o.tx ?? 760) + 46}" y="500" width="12" height="220" fill="#6E4628"/><rect x="${(o.tx ?? 760) - 50}" y="540" width="100" height="10" fill="#7E5838"/>`;
+  if (o.table !== false && !o.tableFront) s += LI.mkTable(t, o);
+  if (false) { const tx = o.tx ?? 760, ty = 640; s += `<ellipse cx="${tx}" cy="${ty + 210}" rx="300" ry="18" fill="#000" opacity="0.2"/><rect x="${tx - 260}" y="${ty}" width="520" height="22" rx="5" fill="#8A5A38"/><rect x="${tx - 250}" y="${ty + 22}" width="500" height="12" fill="#6E4628"/><rect x="${tx - 236}" y="${ty + 34}" width="16" height="176" fill="#6E4628"/><rect x="${tx + 220}" y="${ty + 34}" width="16" height="176" fill="#6E4628"/>`;
+    if (o.bills) s += `<rect x="${tx - 170}" y="${ty - 4}" width="90" height="10" fill="#F4F0E6" transform="rotate(-4 ${tx - 120} ${ty})"/><rect x="${tx - 150}" y="${ty - 7}" width="80" height="8" fill="#E9D8C0" transform="rotate(6 ${tx - 110} ${ty})"/><rect x="${tx + 90}" y="${ty - 4}" width="70" height="8" fill="#F4F0E6"/>`;
+    if (o.calc) s += `<rect x="${tx - 40}" y="${ty - 10}" width="60" height="12" rx="3" fill="#2F3438"/><rect x="${tx - 34}" y="${ty - 9}" width="30" height="5" fill="#9FC39A"/>`;
+    s += `<rect x="${tx + 30}" y="${ty - 26}" width="24" height="26" rx="4" fill="#F2EEE6"/>`; }
+  // lights
+  if (night) s += `<line x1="760" y1="0" x2="760" y2="120" stroke="#1E1A16" stroke-width="4"/><path d="M710 150 L740 118 h40 L810 150 Z" fill="#2A2420"/><ellipse cx="760" cy="152" rx="44" ry="8" fill="#FFE2A8"/><ellipse cx="760" cy="520" rx="520" ry="420" fill="url(#plLamp)" opacity="0.45"/><rect width="1600" height="900" fill="#0A1020" opacity="0.32"/>`;
+  else if (eve) s += `<polygon points="${wx},${wy} ${wx + 280},${wy} 1100,900 200,900" fill="#FFC98A" opacity="0.14"/><rect width="1600" height="900" fill="#5A3010" opacity="0.10"/>`;
+  else s += `<polygon points="${wx},${wy} ${wx + 280},${wy} 1000,900 160,900" fill="#FFF1C8" opacity="0.16"/>`;
+  s += `<rect width="1600" height="900" fill="url(#plSun)"/><rect width="1600" height="900" fill="url(#plWall)"/>`;
+  return s;
+};
+
+LI.mkTable = (t, o) => { const tx = o.tx ?? 760, ty = 640; let s = `<ellipse cx="${tx}" cy="${ty + 210}" rx="300" ry="18" fill="#000" opacity="0.2"/><rect x="${tx - 260}" y="${ty}" width="520" height="22" rx="5" fill="#8A5A38"/><rect x="${tx - 250}" y="${ty + 22}" width="500" height="12" fill="#6E4628"/><rect x="${tx - 236}" y="${ty + 34}" width="16" height="176" fill="#6E4628"/><rect x="${tx + 220}" y="${ty + 34}" width="16" height="176" fill="#6E4628"/>`;
+  if (o.bills) s += `<rect x="${tx - 170}" y="${ty - 4}" width="90" height="10" fill="#F4F0E6" transform="rotate(-4 ${tx - 120} ${ty})"/><rect x="${tx - 150}" y="${ty - 7}" width="80" height="8" fill="#E9D8C0" transform="rotate(6 ${tx - 110} ${ty})"/><rect x="${tx + 90}" y="${ty - 4}" width="70" height="8" fill="#F4F0E6"/>`;
+  if (o.calc) s += `<rect x="${tx - 40}" y="${ty - 10}" width="60" height="12" rx="3" fill="#2F3438"/><rect x="${tx - 34}" y="${ty - 9}" width="30" height="5" fill="#9FC39A"/>`;
+  return s + `<rect x="${tx + 30}" y="${ty - 26}" width="24" height="26" rx="4" fill="#F2EEE6"/>`; };
+SETS.mkTable = (t, o) => LI.mkTable(t, o);
+
+// ---------- inserts ----------
+SETS.insL = (t, o) => {
+  const k = o.kind; let s = PL.defs() + `<defs><radialGradient id="ilv" cx="50%" cy="50%" r="62%"><stop offset="0.5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.42"/></radialGradient></defs>`;
+  const bg = c => `<rect width="1600" height="900" fill="${c}"/>`;
+  if (k === 'homework') { s += bg('#3E5A7A'); for (let i = 0; i < 12; i++) s += `<path d="M0 ${i * 80 + 20} Q800 ${i * 80 - 20} 1600 ${i * 80 + 20}" stroke="#35506E" stroke-width="18" fill="none"/>`;
+    s += `<g transform="rotate(-7 800 450)"><path d="M440 150 h720 v560 l-40 24 l-30 -28 l-40 30 l-36 -26 l-44 28 l-30 -30 l-40 26 l-34 -24 l-44 30 l-30 -26 l-40 26 l-36 -28 l-44 28 l-30 -26 l-40 28 l-42 -26 l-40 24 Z" fill="#F6F2E8"/>`;
+    for (let i = 0; i < 11; i++) s += `<line x1="440" y1="${230 + i * 46}" x2="1160" y2="${230 + i * 46}" stroke="#9FC3DE" stroke-width="3"/>`;
+    s += `<line x1="520" y1="150" x2="520" y2="740" stroke="#E8A0A0" stroke-width="3"/><text x="540" y="210" font-family="Poppins" font-weight="800" font-style="italic" font-size="36" fill="#2A5DB0">Math HW - Max T.</text><text x="540" y="300" font-family="Poppins" font-weight="600" font-style="italic" font-size="32" fill="#1E2228">1)  3x + 7 = 22    x = 5</text><text x="540" y="392" font-family="Poppins" font-weight="600" font-style="italic" font-size="32" fill="#1E2228">2)  2x - 4 = 10    x = 7</text><text x="540" y="484" font-family="Poppins" font-weight="600" font-style="italic" font-size="32" fill="#1E2228">3)  5x = 45 ...</text>`;
+    s += `<path d="M1160 150 q-40 30 -10 70 q-50 20 -20 70 q-40 30 0 70 l40 0 Z" fill="#3E5A7A"/><circle cx="700" cy="560" r="30" fill="#E9DFC6" opacity="0.8"/><circle cx="980" cy="430" r="22" fill="#E9DFC6" opacity="0.8"/></g>`; }
+  if (k === 'noDogs') { s += PL.brick(0, 0, 1600, 900, '#8A4E3A'); s += `<rect x="430" y="230" width="740" height="440" rx="18" fill="#B8933E"/><rect x="450" y="250" width="700" height="400" rx="12" fill="#D9B85E"/><text x="800" y="340" text-anchor="middle" font-family="Georgia" font-weight="700" font-size="48" letter-spacing="6" fill="#4A3410">ELM COURT</text><text x="800" y="390" text-anchor="middle" font-family="Georgia" font-size="30" letter-spacing="6" fill="#4A3410">APARTMENTS</text><rect x="520" y="420" width="560" height="4" fill="#4A3410"/><text x="800" y="500" text-anchor="middle" font-family="Poppins" font-weight="900" font-size="60" fill="#8A2A1A">NO PETS</text><text x="800" y="560" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="30" fill="#8A2A1A">ALLOWED. NO EXCEPTIONS.</text>`; for (const [x, y] of [[470, 270], [1130, 270], [470, 630], [1130, 630]]) s += `<circle cx="${x}" cy="${y}" r="9" fill="#7A5E22"/>`; }
+  if (k === 'fridgePhoto') { s += bg('#E3E7EA'); s += `<rect x="0" y="0" width="1600" height="900" fill="#fff" opacity="0.12"/><rect x="1440" y="80" width="40" height="740" rx="20" fill="#B9C0C6"/>`;
+    s += `<g transform="rotate(-5 800 450)"><rect x="470" y="140" width="660" height="600" fill="#FBF8F0"/><rect x="500" y="170" width="600" height="460" fill="#BFD8C8"/><rect x="500" y="500" width="600" height="130" fill="#8FB07A"/><circle cx="1010" cy="240" r="40" fill="#FFF4D6"/>`;
+    s += `<g transform="translate(720 560)">${fig({ who: 'max', x: 0, y: 0, s: 0.95, expr: 'happy', pose: 'hold', noRim: true }, 0)}</g>`;
+    s += `<g>${LI.dog(800, 520, 90, 0, { flip: true })}</g>`;
+    s += `<text x="800" y="700" text-anchor="middle" font-family="Poppins" font-style="italic" font-weight="600" font-size="38" fill="#3A5DA0">Biscuit's first day home!</text></g><circle cx="800" cy="160" r="22" fill="#C8463A"/>`; }
+  if (k === 'eye') { const tw = (o.tw || []).some(x => t >= x && t < x + 0.22), sq = tw ? 0.25 + 0.2 * Math.sin(t * 80) : 1;
+    s += bg(o.bgc || '#B9B2A2'); s += `<rect width="1600" height="900" fill="#FFF1C8" opacity="0.12"/><g transform="translate(${tw ? Math.sin(t * 90) * 4 : 0} 0)"><circle cx="900" cy="500" r="760" fill="#121418"/>${o.who === 'ivy' ? `<path d="M300 300 Q120 500 200 900 L520 900 Q380 600 520 380 Z" fill="#121418"/>` : ''}`;
+    s += `<ellipse cx="760" cy="440" rx="150" ry="${190 * sq}" fill="#F7F7F2"/><circle cx="790" cy="${450 + (1 - sq) * 20}" r="${62 * Math.min(1, sq + 0.3)}" fill="#121418"/><circle cx="810" cy="420" r="14" fill="#fff" opacity="${sq}"/>`;
+    if (tw) s += `<path d="M560 230 l40 30 M960 220 l-34 34 M600 660 l40 -26" stroke="#FFE7A8" stroke-width="8" stroke-linecap="round"/>`;
+    s += `<path d="M620 ${250 + (1 - sq) * 60} Q760 ${200 + (1 - sq) * 70} 900 ${250 + (1 - sq) * 60}" stroke="#121418" stroke-width="40" fill="none"/></g>`; }
+  if (k === 'campPhoto') { const bl = o.blurT0 != null ? lerp(o.blurA ?? 0, o.blurB ?? 1, clamp((t - o.blurT0) / (o.blurT1 - o.blurT0), 0, 1)) : (o.blur || 0);
+    s += bg(o.wall || '#C9B79A'); for (let i = 0; i < 27; i++) s += `<rect x="${i * 60}" y="0" width="30" height="900" fill="#BFAC8E" opacity="0.45"/>`;
+    s += `<g transform="rotate(-3 800 450)"><rect x="430" y="140" width="740" height="620" fill="#5A3E2A"/><rect x="450" y="160" width="700" height="580" fill="#FBF8F0"/><rect x="480" y="190" width="640" height="440" fill="url(#plSkyD)"/><path d="M480 380 Q640 330 800 370 Q960 320 1120 360 L1120 420 L480 420 Z" fill="#5E8A52"/><rect x="480" y="420" width="640" height="210" fill="#5E8FB0"/>${[0, 1, 2, 3, 4, 5].map(i => `<path d="M${490 + i * 110} ${450 + (i % 2) * 40} q20 -8 40 0" stroke="#BFE0F0" stroke-width="4" fill="none"/>`).join('')}`;
+    s += `<g transform="translate(680 640)">${fig({ who: 'leo', x: 0, y: 0, s: 0.9, expr: 'happy', pose: 'wave', noRim: true }, 0)}</g><rect x="560" y="520" width="240" height="110" fill="#5E8FB0" opacity="0.85"/>`;
+    const mx = 900; s += `<g opacity="${1 - bl * 0.55}" filter="url(#b${bl > 0.66 ? 14 : bl > 0.33 ? 7 : bl > 0.05 ? 3 : 1})"><g transform="translate(${mx} 640)">${fig({ who: 'max', x: 0, y: 0, s: 0.9, expr: 'happy', pose: 'wave', noRim: true }, 0)}</g></g><rect x="${mx - 120}" y="520" width="240" height="110" fill="#5E8FB0" opacity="0.85"/>`;
+    s += `<text x="800" y="710" text-anchor="middle" font-family="Poppins" font-style="italic" font-weight="600" font-size="34" fill="#3A5DA0">Camp Pinewood - best summer ever!</text></g>`; }  if (k === 'calc') { s += bg('#8A5A38'); for (let i = 0; i < 8; i++) s += `<line x1="0" y1="${i * 120 + 30}" x2="1600" y2="${i * 120 + 10}" stroke="#7A4E2E" stroke-width="5"/>`;
+    s += `<g transform="rotate(8 520 450)"><rect x="200" y="220" width="560" height="460" fill="#F4F0E6"/><text x="240" y="290" font-family="Inter" font-weight="900" font-size="34" fill="#C0262D">FINAL NOTICE</text>${[0, 1, 2, 3, 4].map(i => `<rect x="240" y="${330 + i * 40}" width="${420 - (i % 2) * 90}" height="12" fill="#D9D2C2"/>`).join('')}<text x="240" y="610" font-family="Inter" font-weight="900" font-size="54" fill="#1E2228">$1,450.00</text></g>`;
+    s += `<g transform="rotate(-6 1100 470)"><rect x="880" y="200" width="420" height="560" rx="30" fill="#2F3438"/><rect x="920" y="240" width="340" height="110" rx="10" fill="#A9C39A"/><text x="1240" y="322" text-anchor="end" font-family="Courier New, monospace" font-weight="700" font-size="66" fill="#1E2A1E">${o.v || '1450.00'}</text>${[...Array(16)].map((_, i) => `<rect x="${925 + (i % 4) * 84}" y="${380 + Math.floor(i / 4) * 90}" width="68" height="70" rx="12" fill="${i % 4 === 3 ? '#E8873A' : '#5A6066'}"/>`).join('')}</g>`; }
+  s += `<rect width="1600" height="900" fill="url(#ilv)"/>`;
+  return s;
+};
+
+// ---------- gold "lie came true" shimmer: sh.shimmer = {t, x, y, r} ----------
+const _EWli = EXT_WORLD;
+EXT_WORLD = function (sh, t, world, o) {
+  world = _EWli(sh, t, world, o);
+  const m = sh.shimmer; if (m && t >= m.t && t < m.t + 1.4) { const k = (t - m.t) / 1.4, r = (m.r || 160);
+    world += `<circle cx="${m.x}" cy="${m.y}" r="${r * easeOut(Math.min(1, k * 1.6))}" fill="none" stroke="#FFD86A" stroke-width="${10 * (1 - k)}" opacity="${1 - k}"/><circle cx="${m.x}" cy="${m.y}" r="${r * 0.8}" fill="#FFE7A8" opacity="${0.35 * (1 - k)}" filter="url(#b14)"/>`;
+    for (let i = 0; i < 18; i++) { const a = hash(i * 3.7) * Math.PI * 2, d = r * (0.4 + 0.9 * hash(i * 1.3)) * easeOut(k); world += `<path d="M${m.x + Math.cos(a) * d} ${m.y + Math.sin(a) * d - 8} l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3 Z" fill="#FFE7A8" opacity="${1 - k}"/>`; } }
+  return world;
+};
 </script></body></html>
