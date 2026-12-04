@@ -90,7 +90,7 @@ mix = os.path.join(EP, 'mix_full.wav')
 if a.no_mux:
     log('VIDEO ONLY (no audio added):', vid); sys.exit(0)
 if full:
-    dst = os.path.join(CH, 'Final Videos'); os.makedirs(dst, exist_ok=True); dst = os.path.join(dst, cfg['final_name'])
+    dst = os.path.join(CH, 'Final Videos'); os.makedirs(dst, exist_ok=True); dst = os.path.join(dst, cfg['final_name']); os.makedirs(os.path.dirname(dst), exist_ok=True)
     run('ffmpeg', '-v', 'error', '-y', '-i', vid, '-i', mix, '-map', '0:v', '-map', '1:a', '-c:v', 'copy',
         '-af', 'volume=-0.6dB,alimiter=limit=0.62:level=disabled', '-c:a', 'aac', '-b:a', '192k', '-shortest', dst)
 else:
